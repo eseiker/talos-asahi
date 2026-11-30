@@ -26,9 +26,6 @@ jobs:
           - release_branch: main
             talos_channel: prerelease
             track_asahi_updates: true
-          - release_branch: release-1.13
-            talos_channel: stable
-            track_asahi_updates: true
           - release_branch: release-1.14
             talos_channel: stable
             track_asahi_updates: true
