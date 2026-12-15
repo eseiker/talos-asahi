@@ -276,14 +276,24 @@ if [[ "${talos_updated}" == "true" || "${force_update}" == "true" ]]; then
   talos_sha="$(gh api "repos/siderolabs/talos/commits/${target_version}" --jq .sha)"
   talos_makefile="$(gh api "repos/siderolabs/talos/contents/Makefile?ref=${target_version}" --jq .content | base64 --decode)"
   pkgs_image_tag="$(sed -n 's/^PKGS ?=[[:space:]]*//p' <<<"${talos_makefile}")"
-  pkgs_abbrev="$(sed -n 's/.*-g\([0-9a-f][0-9a-f]*\)$/\1/p' <<<"${pkgs_image_tag}")"
+  # Development builds pin a `git describe` tag such as v1.15.0-alpha.0-90-g888015c, while release
+  # candidates and releases pin a tagged pkgs release such as v1.15.0. Resolve either to a commit.
+  pkgs_ref="$(sed -n 's/.*-g\([0-9a-f][0-9a-f]*\)$/\1/p' <<<"${pkgs_image_tag}")"
+  if [[ -z "${pkgs_ref}" &&
+        "${pkgs_image_tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
+    pkgs_ref="${pkgs_image_tag}"
+  fi
 
-  if [[ -z "${pkgs_image_tag}" || -z "${pkgs_abbrev}" ]]; then
+  if [[ -z "${pkgs_image_tag}" || -z "${pkgs_ref}" ]]; then
     printf 'failed to extract the Talos pkgs image tag from %s Makefile\n' "${target_version}" >&2
     exit 1
   fi
 
-  pkgs_sha="$(gh api "repos/siderolabs/pkgs/commits/${pkgs_abbrev}" --jq .sha)"
+  pkgs_sha="$(gh api "repos/siderolabs/pkgs/commits/${pkgs_ref}" --jq .sha)"
+  if [[ ! "${pkgs_sha}" =~ ^[0-9a-f]{40}$ ]]; then
+    printf 'failed to resolve Talos pkgs %s to a commit\n' "${pkgs_ref}" >&2
+    exit 1
+  fi
   pkgs_pkgfile="$(gh api "repos/siderolabs/pkgs/contents/Pkgfile?ref=${pkgs_sha}" --jq .content | base64 --decode)"
   mainline_kernel_version="$(sed -n 's/^[[:space:]]*linux_version:[[:space:]]*\([^[:space:]]*\).*$/\1/p' <<<"${pkgs_pkgfile}" | head -n 1)"
 
