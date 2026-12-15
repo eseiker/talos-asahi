@@ -97,15 +97,23 @@ case "${KERNEL_FLAVOR}" in
   v1.15)
     # The pinned Linux 6.18 compatibility kernel predates both the 7.3 module
     # layout and the pkgs config behind Talos v1.15.0-beta.0's whitelist: it
-    # builds EFI vars pstore in and does not build NTSYNC or AMD Pensando
-    # ionic/ionic_rdma, so those entries would fail the depmod stage.
+    # builds EFI vars pstore in and does not build NTSYNC, AMD Pensando
+    # ionic/ionic_rdma or the NXP i.MX CAAM, eSDHC and FEC drivers that
+    # v1.15.0-rc.0 added, so those entries would fail the depmod stage.
     sed_in_place \
       -e '\|kernel/drivers/acpi/apei/ghes-nvidia.ko|d' \
+      -e '\|kernel/drivers/crypto/caam/caam.ko|d' \
+      -e '\|kernel/drivers/crypto/caam/caam_jr.ko|d' \
+      -e '\|kernel/drivers/crypto/caam/caamalg_desc.ko|d' \
+      -e '\|kernel/drivers/crypto/caam/caamhash_desc.ko|d' \
+      -e '\|kernel/drivers/crypto/caam/error.ko|d' \
       -e '\|kernel/drivers/firmware/efi/efi-pstore.ko|d' \
       -e '\|kernel/drivers/infiniband/core/ib_uverbs_support.ko|d' \
       -e '\|kernel/drivers/infiniband/hw/ionic/ionic_rdma.ko|d' \
       -e '\|kernel/drivers/misc/ntsync.ko|d' \
+      -e '\|kernel/drivers/mmc/host/sdhci-esdhc-imx.ko|d' \
       -e '\|kernel/drivers/net/bonding/bonding.ko|d' \
+      -e '\|kernel/drivers/net/ethernet/freescale/fec.ko|d' \
       -e '\|kernel/drivers/net/ethernet/intel/libie/libie_cp.ko|d' \
       -e '\|kernel/drivers/net/ethernet/intel/libie/libie_pci.ko|d' \
       -e '\|kernel/drivers/net/ethernet/pensando/ionic/ionic.ko|d' \

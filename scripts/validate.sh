@@ -101,11 +101,18 @@ fi
 v1_15_modules="${validation_root}/v1.15/talos/hack/modules-arm64.txt"
 for module in \
   kernel/drivers/acpi/apei/ghes-nvidia.ko \
+  kernel/drivers/crypto/caam/caam.ko \
+  kernel/drivers/crypto/caam/caam_jr.ko \
+  kernel/drivers/crypto/caam/caamalg_desc.ko \
+  kernel/drivers/crypto/caam/caamhash_desc.ko \
+  kernel/drivers/crypto/caam/error.ko \
   kernel/drivers/firmware/efi/efi-pstore.ko \
   kernel/drivers/infiniband/core/ib_uverbs_support.ko \
   kernel/drivers/infiniband/hw/ionic/ionic_rdma.ko \
   kernel/drivers/misc/ntsync.ko \
+  kernel/drivers/mmc/host/sdhci-esdhc-imx.ko \
   kernel/drivers/net/bonding/bonding.ko \
+  kernel/drivers/net/ethernet/freescale/fec.ko \
   kernel/drivers/net/ethernet/intel/libie/libie_cp.ko \
   kernel/drivers/net/ethernet/intel/libie/libie_pci.ko \
   kernel/drivers/net/ethernet/pensando/ionic/ionic.ko \
